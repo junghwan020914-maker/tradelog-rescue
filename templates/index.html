@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TradeLog</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: right; }
+    th { background: #f3f3f3; }
+    .err { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>📈 TradeLog – 통합 매매 기록</h1>
+
+  <h2>1. 전체 거래 내역</h2>
+  <div id="trades">불러오는 중...</div>
+
+  <h2>2. 종목별 손익</h2>
+  <div id="summary">불러오는 중...</div>
+
+  <h2>3. 월별 보고서</h2>
+  <div id="report">불러오는 중...</div>
+
+  <script>
+    async function render(id, url, cols) {
+      const el = document.getElementById(id);
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(res.status + " " + res.statusText);
+        const rows = await res.json();
+        const head = cols.map(c => "<th>" + c[1] + "</th>").join("");
+        const body = rows.map(r => "<tr>" + cols.map(c => {
+          const v = r[c[0]];
+          return "<td>" + (typeof v === "number" ? v.toLocaleString() : v) + "</td>";
+        }).join("") + "</tr>").join("");
+        el.innerHTML = "<table><tr>" + head + "</tr>" + body + "</table>";
+      } catch (e) {
+        el.innerHTML = '<p class="err">⚠️ 불러오기 실패: ' + e.message + "</p>";
+      }
+    }
+
+    render("trades", "/api/trades", [
+      ["date", "날짜"], ["broker", "증권사"], ["symbol", "종목코드"], ["name", "종목명"],
+      ["side", "구분"], ["qty", "수량"], ["price", "단가"], ["fee", "수수료"],
+    ]);
+    render("summary", "/api/summary", [
+      ["symbol", "종목코드"], ["name", "종목명"], ["holding_qty", "보유수량"],
+      ["realized_pnl", "실현손익"], ["fees", "수수료 합계"],
+    ]);
+    render("report", "/api/report/monthly", [
+      ["month", "월"], ["broker", "증권사"], ["trade_count", "거래 수"],
+      ["buy_amount", "매수금액"], ["sell_amount", "매도금액"], ["fees", "수수료"],
+    ]);
+  </script>
+</body>
+</html>
