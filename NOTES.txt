@@ -4,5 +4,5 @@
 - 월별 보고서 형식: month, broker, trade_count, buy_amount, sell_amount, fees
   (월 = YYYY-MM, 금액 = 수량 x 단가, 증권사별로 따로 집계)
 - 손익은 이동평균법으로 (매수 단가는 수량 가중 평균)
-- TODO: 보고서 구현, 테스트 정리, README 쓰기
+- TODO: 테스트 정리, README 쓰기
 - 아 퇴사하고 싶다

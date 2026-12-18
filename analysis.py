@@ -6,16 +6,17 @@ def summarize_by_symbol(trades):
     for t in sorted(trades, key=lambda x: x["date"]):
         s = book.setdefault(t["symbol"], {
             "symbol": t["symbol"], "name": t["name"],
-            "buy_prices": [], "holding_qty": 0,
+            "buy_cost": 0.0, "holding_qty": 0,
             "realized_pnl": 0.0, "fees": 0.0,
         })
         s["fees"] += t["fee"]
         if t["side"] == "BUY":
-            s["buy_prices"].append(t["price"])
+            s["buy_cost"] += t["qty"] * t["price"]
             s["holding_qty"] += t["qty"]
         else:
-            avg_cost = sum(s["buy_prices"]) / len(s["buy_prices"])
+            avg_cost = s["buy_cost"] / s["holding_qty"]
             s["realized_pnl"] += (t["price"] - avg_cost) * t["qty"]
+            s["buy_cost"] -= avg_cost * t["qty"]
             s["holding_qty"] -= t["qty"]
 
     result = []

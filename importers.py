@@ -31,7 +31,7 @@ SIDE_MAP = {"매수": "BUY", "매도": "SELL", "BUY": "BUY", "SELL": "SELL"}
 
 
 def _to_number(text):
-    return float(text)
+    return float(text.replace(",", ""))
 
 
 def load_broker(broker):
